@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Física I · videoteca interactiva</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Segoe UI', Roboto, system-ui, sans-serif;
+    }
+
+    body {
+      background: linear-gradient(145deg, #f0f4fa 0%, #d9e3ed 100%);
+      min-height: 100vh;
+      padding: 2rem 1.5rem;
+    }
+
+    /* encabezado principal */
+    .header {
+      max-width: 1400px;
+      margin: 0 auto 2.5rem auto;
+    }
+
+    .header h1 {
+      font-size: 2.6rem;
+      font-weight: 600;
+      background: linear-gradient(135deg, #1e2b4f, #2c3e6e);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      letter-spacing: -0.5px;
+      border-left: 8px solid #3a6ea5;
+      padding-left: 1.5rem;
+      margin-bottom: 0.5rem;
+    }
+
+    .header p {
+      color: #2c3e50;
+      font-size: 1.2rem;
+      font-weight: 300;
+      margin-left: 2rem;
+      opacity: 0.8;
+    }
+
+    /* contenedor de categorías */
+    .categoria {
+      max-width: 1400px;
+      margin: 0 auto 3rem auto;
+    }
+
+    .categoria-titulo {
+      font-size: 2rem;
+      font-weight: 500;
+      color: #1a2639;
+      border-bottom: 4px solid #4f7eb3;
+      padding-bottom: 0.4rem;
+      margin-bottom: 2rem;
+      display: inline-block;
+      text-shadow: 0 2px 4px rgba(0,20,40,0.1);
+    }
+
+    /* grid de tarjetas */
+    .video-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 2rem 1.5rem;
+    }
+
+    /* tarjeta individual */
+    .video-card {
+      background: rgba(255,255,255,0.75);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      border-radius: 28px;
+      box-shadow: 0 20px 30px -10px rgba(0,20,40,0.2), 0 8px 15px rgba(0,0,0,0.08);
+      overflow: hidden;
+      transition: all 0.3s cubic-bezier(0.2,0,0,1);
+      cursor: pointer;
+      border: 1px solid rgba(255,255,255,0.6);
+      display: flex;
+      flex-direction: column;
+    }
+
+    .video-card:hover {
+      transform: translateY(-8px) scale(1.02);
+      box-shadow: 0 30px 40px -12px #1e3b5b, 0 10px 20px rgba(0,0,0,0.15);
+      background: rgba(255,255,255,0.9);
+      border-color: white;
+    }
+
+    .thumbnail {
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      object-fit: cover;
+      background-color: #102a41;
+      transition: transform 0.5s ease;
+      border-bottom: 3px solid #3a6ea5;
+    }
+
+    .video-card:hover .thumbnail {
+      transform: scale(1.03);
+    }
+
+    .card-title {
+      padding: 1.2rem 1rem 1rem 1rem;
+      font-weight: 600;
+      font-size: 1.1rem;
+      line-height: 1.4;
+      color: #0b1c2e;
+      flex: 1;
+      display: flex;
+      align-items: center;
+      background: rgba(255,255,255,0.3);
+      backdrop-filter: blur(2px);
+    }
+
+    /* MODAL (pantalla completa virtual) */
+    .modal {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background-color: rgba(8, 15, 26, 0.95);
+      backdrop-filter: blur(8px);
+      z-index: 1000;
+      align-items: center;
+      justify-content: center;
+      padding: 1.5rem;
+    }
+
+    .modal-contenido {
+      position: relative;
+      width: 100%;
+      max-width: 1200px;
+      border-radius: 32px;
+      background: #0f1a2b;
+      box-shadow: 0 40px 70px rgba(0,0,0,0.6), 0 0 0 2px rgba(255,255,255,0.08) inset;
+      overflow: hidden;
+      animation: aparecer 0.3s ease;
+    }
+
+    @keyframes aparecer {
+      0% { opacity: 0; transform: scale(0.9); }
+      100% { opacity: 1; transform: scale(1); }
+    }
+
+    .video-wrapper {
+      position: relative;
+      width: 100%;
+      padding-top: 56.25%; /* 16:9 */
+      background: #000;
+    }
+
+    #video-iframe {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      border: none;
+    }
+
+    .boton-cerrar {
+      position: absolute;
+      top: 16px;
+      right: 24px;
+      background: rgba(0,0,0,0.5);
+      color: white;
+      font-size: 2.5rem;
+      line-height: 1;
+      width: 60px;
+      height: 60px;
+      border-radius: 40px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      z-index: 1020;
+      border: 2px solid rgba(255,255,255,0.3);
+      backdrop-filter: blur(10px);
+      transition: all 0.2s;
+      font-weight: 300;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.4);
+    }
+
+    .boton-cerrar:hover {
+      background: #c0392b;
+      border-color: white;
+      transform: scale(1.1);
+    }
+
+    .boton-volver {
+      position: absolute;
+      bottom: 24px;
+      left: 24px;
+      background: rgba(255,255,255,0.15);
+      backdrop-filter: blur(12px);
+      color: white;
+      padding: 12px 28px;
+      border-radius: 60px;
+      font-size: 1.3rem;
+      font-weight: 500;
+      border: 2px solid rgba(255,255,255,0.3);
+      cursor: pointer;
+      z-index: 1020;
+      transition: all 0.2s;
+      letter-spacing: 0.5px;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+    }
+
+    .boton-volver:hover {
+      background: #1e4f7a;
+      border-color: white;
+      transform: translateX(-4px);
+    }
+
+    /* pie de página */
+    .footer {
+      max-width: 1400px;
+      margin: 3rem auto 0 auto;
+      text-align: center;
+      color: #2d4059;
+      font-weight: 300;
+      border-top: 2px dashed #8aa9c9;
+      padding-top: 2rem;
+      font-size: 1.1rem;
+    }
+
+    /* responsive */
+    @media (max-width: 680px) {
+      body { padding: 1.2rem; }
+      .header h1 { font-size: 2rem; }
+      .categoria-titulo { font-size: 1.6rem; }
+      .video-grid { gap: 1rem; }
+      .boton-cerrar { top: 8px; right: 12px; width: 48px; height: 48px; font-size: 2rem; }
+      .boton-volver { bottom: 16px; left: 16px; padding: 8px 20px; font-size: 1rem; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="header">
+    <h1>⚛️ Física I · movimiento y leyes</h1>
+    <p>Selecciona cualquier video → se abrirá en reproductor completo · vuelve con el botón inferior</p>
+  </div>
+
+  <main id="contenedor-categorias">
+    <!-- las categorías y tarjetas se inyectan con JS -->
+  </main>
+
+  <div class="footer">
+    <span>12 videos organizados · dinámica, cinemática, planos inclinados y más</span>
+  </div>
+
+  <!-- MODAL para video expandido -->
+  <div id="modal" class="modal">
+    <div class="modal-contenido">
+      <div class="video-wrapper">
+        <iframe id="video-iframe" allowfullscreen allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"></iframe>
+      </div>
+      <div class="boton-cerrar" id="cerrarModalBtn">&times;</div>
+      <div class="boton-volver" id="volverBtn">← Volver al menú</div>
+    </div>
+  </div>
+
+  <script>
+    (function() {
+      // --------------------------------------------------------------
+      // BASE DE DATOS DE VIDEOS (con ID de YouTube y títulos corregidos)
+      // --------------------------------------------------------------
+      const videos = [
+        // Movimiento relativo
+        { id: "d-KqJlzOjY0", titulo: "Movimiento relativo 2D", categoria: "Movimiento Relativo" },
+        { id: "EnE6Nycf6S8", titulo: "Movimiento relativo (teoría)", categoria: "Movimiento Relativo" },
+        // Movimiento circular
+        { id: "23BAbHxMFuI", titulo: "Movimiento circular", categoria: "Movimiento Circular" },
+        { id: "u8j2J7sxyys", titulo: "Movimiento circular uniforme", categoria: "Movimiento Circular" },
+        // Leyes de Newton
+        { id: "iLt6C1oxmlc", titulo: "Explicación de las leyes de Newton", categoria: "Leyes de Newton" },
+        { id: "S3QlbbUmszE", titulo: "Entendiendo las leyes de Newton", categoria: "Leyes de Newton" },
+        { id: "YDjArQ-z4s8", titulo: "Dinámica (leyes de Newton)", categoria: "Leyes de Newton" },
+        { id: "L5hoQPoG-0w", titulo: "Ejercicio de las leyes de Newton", categoria: "Leyes de Newton" },
+        { id: "iC8mo1fYE4c", titulo: "Segunda ley de Newton (ejercicio)", categoria: "Leyes de Newton" },
+        // Plano inclinado
+        { id: "4WRlyH9hQDY", titulo: "Plano inclinado", categoria: "Plano Inclinado" },
+        { id: "LEblmxoyWyo", titulo: "Plano inclinado sin rozamiento", categoria: "Plano Inclinado" },
+        { id: "IRyNweHH7No", titulo: "Problemas de planos inclinados", categoria: "Plano Inclinado" }
+      ];
+
+      // --------------------------------------------------------------
+      // ORGANIZAR POR CATEGORÍAS (estructura ordenada)
+      // --------------------------------------------------------------
+      const categorias = {};
+      videos.forEach(video => {
+        if (!categorias[video.categoria]) {
+          categorias[video.categoria] = [];
+        }
+        categorias[video.categoria].push(video);
+      });
+
+      // Orden de categorías (para mostrarlas como en el índice)
+      const ordenCategorias = ["Movimiento Relativo", "Movimiento Circular", "Leyes de Newton", "Plano Inclinado"];
+
+      // --------------------------------------------------------------
+      // RENDERIZAR CATEGORÍAS Y TARJETAS
+      // --------------------------------------------------------------
+      const contenedor = document.getElementById('contenedor-categorias');
+      contenedor.innerHTML = ''; // limpieza
+
+      ordenCategorias.forEach(nombreCat => {
+        const videosCat = categorias[nombreCat];
+        if (!videosCat) return; // por si acaso
+
+        // crear sección de categoría
+        const seccion = document.createElement('section');
+        seccion.className = 'categoria';
+
+        const tituloCat = document.createElement('h2');
+        tituloCat.className = 'categoria-titulo';
+        tituloCat.textContent = nombreCat;
+        seccion.appendChild(tituloCat);
+
+        const grid = document.createElement('div');
+        grid.className = 'video-grid';
+
+        // agregar cada video como tarjeta
+        videosCat.forEach(video => {
+          const card = document.createElement('div');
+          card.className = 'video-card';
+          card.setAttribute('data-video-id', video.id);
+          card.setAttribute('data-titulo', video.titulo);
+
+          // thumbnail de YouTube (hqdefault suele tener buena calidad)
+          const img = document.createElement('img');
+          img.src = `https://img.youtube.com/vi/${video.id}/hqdefault.jpg`;
+          img.alt = video.titulo;
+          img.className = 'thumbnail';
+          img.loading = 'lazy';
+
+          const tituloCard = document.createElement('div');
+          tituloCard.className = 'card-title';
+          tituloCard.textContent = video.titulo;
+
+          card.appendChild(img);
+          card.appendChild(tituloCard);
+
+          // evento click para abrir modal
+          card.addEventListener('click', () => abrirModal(video.id, video.titulo));
+
+          grid.appendChild(card);
+        });
+
+        seccion.appendChild(grid);
+        contenedor.appendChild(seccion);
+      });
+
+      // --------------------------------------------------------------
+      // MODAL (pantalla completa virtual)
+      // --------------------------------------------------------------
+      const modal = document.getElementById('modal');
+      const iframe = document.getElementById('video-iframe');
+      const cerrarBtn = document.getElementById('cerrarModalBtn');
+      const volverBtn = document.getElementById('volverBtn');
+
+      // Función para abrir modal con el video seleccionado
+      function abrirModal(videoId, titulo) {
+        // construir URL embed (sin autoplay para cumplir políticas de navegador)
+        iframe.src = `https://www.youtube.com/embed/${videoId}?rel=0&modestbranding=1&showinfo=0`;
+        modal.style.display = 'flex';
+        // evitar scroll del body
+        document.body.style.overflow = 'hidden';
+      }
+
+      // Función para cerrar modal y detener video
+      function cerrarModal() {
+        modal.style.display = 'none';
+        iframe.src = '';  // detiene reproducción
+        document.body.style.overflow = 'auto';
+      }
+
+      // Eventos de cierre
+      cerrarBtn.addEventListener('click', cerrarModal);
+      volverBtn.addEventListener('click', cerrarModal);
+
+      // Cerrar si se hace clic en el fondo oscuro (pero no en el contenido)
+      modal.addEventListener('click', (e) => {
+        if (e.target === modal) {
+          cerrarModal();
+        }
+      });
+
+      // Escapar con tecla ESC
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && modal.style.display === 'flex') {
+          cerrarModal();
+        }
+      });
+
+      // Pequeña mejora: si el iframe falla (video privado o no disponible) igual mostramos mensaje? 
+      // No necesario, youtube maneja su propio error.
+    })();
+  </script>
+
+  <!-- Ajuste adicional para que el modal no aparezca por defecto -->
+  <noscript>Necesitas JavaScript para visualizar esta página interactiva</noscript>
+</body>
+</html>
